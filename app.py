@@ -31,6 +31,13 @@ def health():
         return jsonify(payload), 500
 
 
+@app.route("/notes", methods=["POST"])
+def create_note():
+    payload = {"status": "created"}
+    return jsonify(payload), 201
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
+
