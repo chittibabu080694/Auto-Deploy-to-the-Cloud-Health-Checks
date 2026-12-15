@@ -25,7 +25,6 @@ def run_app():
             if time.time() - start_time > 90:
                 process.terminate()
                 raise RuntimeError("Server failed to start")
-            time.sleep(5)
     yield
     process.terminate()
     process.wait()
