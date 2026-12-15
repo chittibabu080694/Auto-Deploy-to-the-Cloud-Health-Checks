@@ -1,42 +1,36 @@
 import os
-import subprocess
-import sys
-import time
-from urllib.request import urlopen
-import pytest
+from flask import Flask, jsonify
+
+app = Flask(__name__)
 
 
-@pytest.fixture(scope="session", autouse=True)
-def run_app():
-    app_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "app.py"
-    )
-    process = subprocess.Popen(
-        [sys.executable, app_path],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
+@app.route("/")
+def index():
+    return jsonify({"status": "ok", "message": "App is running"})
 
-    start_time = time.time()
-    while True:
-        try:
-            with urlopen("http://127.0.0.1:5000/health", timeout=1) as response:
-                if response.status == 200:
-                    break
-        except Exception as e:
-            if process.poll() is not None:
-                _, stderr = process.communicate()
-                raise RuntimeError(
-                    f"Server failed to start (exit code {process.returncode}):\n{stderr}"
-                )
-            if time.time() - start_time > 90:
-                process.terminate()
-                process.wait()
-                raise RuntimeError(f"Server failed to start within 90s: {e}")
-            time.sleep(0.5)
 
-    yield
+@app.route("/health")
+def health():
+    db_url = os.environ.get("DATABASE_URL")
+    if not db_url:
+        payload = {"status": "ok", "database": "not_configured"}
+        return jsonify(payload), 200
 
-    process.terminate()
-    process.wait()
+    try:
+        import psycopg2
+
+        conn = psycopg2.connect(db_url, connect_timeout=3)
+        cur = conn.cursor()
+        cur.execute("SELECT 1;")
+        cur.close()
+        conn.close()
+        payload = {"status": "ok", "database": "connected"}
+        return jsonify(payload), 200
+    except Exception as exc:
+        payload = {"status": "error", "detail": str(exc)}
+        return jsonify(payload), 500
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
