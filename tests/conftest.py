@@ -15,14 +15,12 @@ def run_app():
     app_path = os.path.join(base_dir, "..", "app.py")
     process = subprocess.Popen(
         [sys.executable, app_path],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
     )
     time.sleep
     start_time = time.time()
     while True:
         try:
-            urllib.request.urlopen("http://127.0.0.1:5000/health")
+            urlopen("http://127.0.0.1:5000/health")
             break
         except URLError as e:
             print(e)
