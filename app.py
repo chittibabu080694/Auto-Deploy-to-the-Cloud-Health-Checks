@@ -1,35 +1,42 @@
-from flask import Flask, jsonify, request
 import os
-import psycopg2
+import subprocess
+import sys
+import time
+from urllib.request import urlopen
+import pytest
 
-app = Flask(__name__)
 
+@pytest.fixture(scope="session", autouse=True)
+def run_app():
+    app_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "app.py"
+    )
+    process = subprocess.Popen(
+        [sys.executable, app_path],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
 
-@app.route("/health", methods=["GET"])
-def health():
-    if 'DATABASE_URL' in os.environ:
-
+    start_time = time.time()
+    while True:
         try:
-            conn = psycopg2.connect(os.environ['DATABASE_URL'])
-            conn.close()
+            with urlopen("http://127.0.0.1:5000/health", timeout=1) as response:
+                if response.status == 200:
+                    break
         except Exception as e:
-            return jsonify({"status": "error", "message": str(e)}), 500
+            if process.poll() is not None:
+                _, stderr = process.communicate()
+                raise RuntimeError(
+                    f"Server failed to start (exit code {process.returncode}):\n{stderr}"
+                )
+            if time.time() - start_time > 90:
+                process.terminate()
+                process.wait()
+                raise RuntimeError(f"Server failed to start within 90s: {e}")
+            time.sleep(0.5)
 
-    return jsonify({"status": "ok"}), 200
+    yield
 
-
-@app.route(
-    "/notes", methods=["POST"]
-)
-def create_note():
-    data = request.get_json()
-    if not data or 'content' not in data:
-        return jsonify({'error': 'Bad request'}), 400
-    # your existing logic to save the note
-    if not data:
-        return jsonify({"error": "Bad request"}), 400
-    return jsonify({"message": "Note created"}), 201
-
-
-if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5000, threaded=True, debug=False)
+    process.terminate()
+    process.wait()
