@@ -3,7 +3,6 @@ import time
 import pytest
 import sys
 import os
-import urllib.request
 
 
 from urllib.error import URLError
