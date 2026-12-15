@@ -5,7 +5,7 @@ import sys
 import os
 
 
-from url.request import urlopen
+from urllib.request import urlopen
 
 
 @pytest.fixture(scope="session", autouse=True)
