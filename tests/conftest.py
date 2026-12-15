@@ -3,6 +3,7 @@ import time
 import pytest
 import sys
 import os
+import urlopen
 
 
 from urllib.error import URLError
