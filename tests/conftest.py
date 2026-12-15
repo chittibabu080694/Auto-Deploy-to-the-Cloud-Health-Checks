@@ -5,8 +5,7 @@ import sys
 import os
 
 
-from urllib.error import URLError
-
+from url.request import urlopen
 
 @pytest.fixture(scope="session", autouse=True)
 def run_app():
