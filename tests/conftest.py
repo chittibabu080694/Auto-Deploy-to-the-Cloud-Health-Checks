@@ -15,7 +15,7 @@ def run_app():
     process = subprocess.Popen(
         [sys.executable, app_path],
     )
-    time.sleep
+    time.sleep(0.5)
     start_time = time.time()
     while True:
         try:
