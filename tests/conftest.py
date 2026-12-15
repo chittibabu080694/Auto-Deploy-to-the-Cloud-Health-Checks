@@ -7,6 +7,7 @@ import os
 
 from url.request import urlopen
 
+
 @pytest.fixture(scope="session", autouse=True)
 def run_app():
     base_dir = os.path.dirname(__file__)
@@ -20,7 +21,7 @@ def run_app():
         try:
             urlopen("http://127.0.0.1:5000/health")
             break
-        except URLError as e:
+        except Exception as e:
             print(e)
             if time.time() - start_time > 90:
                 process.terminate()
