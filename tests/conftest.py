@@ -13,7 +13,11 @@ from urllib.error import URLError
 def run_app():
     base_dir = os.path.dirname(__file__)
     app_path = os.path.join(base_dir, "..", "app.py")
-    process = subprocess.Popen([sys.executable, app_path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    process = subprocess.Popen(
+    [sys.executable, app_path],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+)
     time.sleep
     start_time = time.time()
     while True:
