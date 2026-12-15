@@ -23,6 +23,8 @@ def run_app():
             break
         except Exception as e:
             print(e)
+            if process.poll() is not None:
+               raise RuntimeError("Server failed to start")
             if time.time() - start_time > 90:
                 process.terminate()
                 raise RuntimeError("Server failed to start")
