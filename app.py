@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
@@ -33,7 +33,12 @@ def health():
 
 @app.route("/notes", methods=["POST"])
 def create_note():
-    payload = {"status": "created"}
+    data = request.get_json(silent=True)
+    if not data or not str(data.get("content", "")).strip():
+        payload = {"status": "error", "message": "Note content is required"}
+        return jsonify(payload), 400
+
+    payload = {"status": "created", "content": data["content"].strip()}
     return jsonify(payload), 201
 
 
