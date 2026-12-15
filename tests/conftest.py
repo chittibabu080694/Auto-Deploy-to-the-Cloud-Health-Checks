@@ -22,7 +22,7 @@ def run_app():
             break
         except URLError as e:
             print(e)
-            if time.time() - start_time > 30:
+            if time.time() - start_time > 90:
                 process.terminate()
                 raise RuntimeError("Server failed to start")
             time.sleep(5)
