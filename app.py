@@ -1,11 +1,18 @@
 from flask import Flask, jsonify, request
+import os
+import psycopg2
 
 app = Flask(__name__)
 
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok"}), 200
+    try:
+        conn = psycopg2.connect(os.environ['DATABASE_URL'])
+        conn.close()
+        return jsonify({"status": "ok"}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 
 @app.route(
