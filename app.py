@@ -6,9 +6,12 @@ import logging
 # Logging configuration
 logging.basicConfig(level=logging.INFO)
 
+
+app = Flask(__name__)
 @app.before_request
 def before_request():
     request.start_time = time.time()
+
 
 @app.after_request
 def after_request(response):
@@ -19,8 +22,6 @@ def after_request(response):
             f"Status: {response.status_code} | Time: {duration:.4f}s"
         )
     return response
-
-app = Flask(__name__)
 
 
 @app.route("/")
