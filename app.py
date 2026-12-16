@@ -8,6 +8,8 @@ logging.basicConfig(level=logging.INFO)
 
 
 app = Flask(__name__)
+
+
 @app.before_request
 def before_request():
     request.start_time = time.time()
