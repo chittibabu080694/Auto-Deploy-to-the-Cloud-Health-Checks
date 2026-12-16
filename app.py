@@ -1,5 +1,24 @@
 import os
 from flask import Flask, jsonify, request
+import time
+import logging
+
+# Logging configuration
+logging.basicConfig(level=logging.INFO)
+
+@app.before_request
+def before_request():
+    request.start_time = time.time()
+
+@app.after_request
+def after_request(response):
+    if hasattr(request, 'start_time'):
+        duration = time.time() - request.start_time
+        logging.info(
+            f"Method: {request.method} | Path: {request.path} | "
+            f"Status: {response.status_code} | Time: {duration:.4f}s"
+        )
+    return response
 
 app = Flask(__name__)
 
