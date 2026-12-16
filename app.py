@@ -57,7 +57,7 @@ def health():
 def create_note():
     data = request.get_json(silent=True)
     if not data or not str(data.get("content", "")).strip():
-        payload = {"status": "error", "message": "Note content is required"}
+        payload = {"status": "error", "message": "Note content is needed"}
         return jsonify(payload), 400
 
     payload = {"status": "created", "content": data["content"].strip()}
